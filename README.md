@@ -7,15 +7,17 @@
 
 ## 新电脑一键安装（推荐）
 
+> 下面的一键命令固定指向已实测验证的提交版本（避免 GitHub raw 分支缓存延迟），脚本内部会自动下载配套安装包并校验 SHA-256。
+
 在新电脑打开 PowerShell，直接运行：
 
 ```powershell
-irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/main/install_from_github.ps1" | iex
+irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/41b3277c9598cf31d6f7fec6566db594fe888018/install_from_github.ps1" | iex
 ```
 
 或者直接在新电脑的 Kimi 里发这句话：
 
-> 请用 PowerShell 执行 `irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/main/install_from_github.ps1" | iex`，把 plain-report-ppt 技能安装到本机 Kimi 技能目录，并告诉我自检是否通过。
+> 请用 PowerShell 执行 `irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/41b3277c9598cf31d6f7fec6566db594fe888018/install_from_github.ps1" | iex`，把 plain-report-ppt 技能安装到本机 Kimi 技能目录，并告诉我自检是否通过。
 
 安装脚本会自动完成：
 
@@ -27,10 +29,11 @@ irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/main/insta
 
 ### 参数与依赖
 
-- 依赖 Python 3.10+ 和 PyYAML（自检用到；如缺依赖请运行 `python -m pip install pyyaml`）。
-- 指定 Python 路径或跳过自检：
+- 依赖 Python 3.10+ 和 PyYAML（生成脚本与自检用到；如缺依赖请运行 `python -m pip install pyyaml`）。
+- 指定 Python 路径（先把脚本下载到本地再运行）：
   ```powershell
-  powershell -ExecutionPolicy Bypass -File install_from_github.ps1 -PythonExe "C:\path	o\python.exe"
+  irm "https://raw.githubusercontent.com/yystuio/plain-report-ppt-skill/41b3277c9598cf31d6f7fec6566db594fe888018/install_from_github.ps1" -OutFile "$env:TEMP\install_prp.ps1"
+  powershell -ExecutionPolicy Bypass -File "$env:TEMP\install_prp.ps1" -PythonExe "C:\path\to\python.exe"
   ```
 - 安装完成后**重启 Kimi 桌面端或新开一个对话**，通过“写汇报 PPT / 去 AI 感 PPT”等需求触发（也可在对话中明确指定使用 `plain-report-ppt`）。
 
