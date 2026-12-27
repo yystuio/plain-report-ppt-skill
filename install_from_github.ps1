@@ -88,7 +88,7 @@ try {
                 slug = "selftest_deck"
                 slides = @(@{ title = "1. Progress"; paras = @(@("Item A: ", "Body text for verification.")) })
             }
-            ($specObj | ConvertTo-Json -Depth 6) | Out-File -Encoding utf8 $specJson
+            [System.IO.File]::WriteAllText($specJson, ($specObj | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
             & $PythonExe (Join-Path $destDir "scripts\build_plain_deck.py") $specJson (Join-Path $specDir "out")
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $specDir "out\selftest_deck.pptd"))) {
                 Write-Host "Self-test build failed. Make sure PyYAML is installed: $PythonExe -m pip install pyyaml"
