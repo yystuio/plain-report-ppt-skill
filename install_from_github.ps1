@@ -14,7 +14,24 @@ New-Item -ItemType Directory -Path $tmpRoot | Out-Null
 try {
     $pkgPath = Join-Path $tmpRoot "plain-report-ppt.skill"
     Write-Host "Downloading package from GitHub..."
-    Invoke-WebRequest -UseBasicParsing -Uri $PkgUrl -OutFile $pkgPath
+    $downloaded = $false
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri $PkgUrl -OutFile $pkgPath
+            $downloaded = $true
+            break
+        } catch {
+            $statusCode = $null
+            if ($_.Exception.Response) { $statusCode = [int]$_.Exception.Response.StatusCode }
+            if ($statusCode -eq 429) {
+                throw "GitHub rate limit (HTTP 429). Stopping without retry; run again later."
+            }
+            if ($attempt -eq 3) { throw }
+            Write-Host "Transient download error (status=$statusCode), retrying in $($attempt * 3)s..."
+            Start-Sleep -Seconds ($attempt * 3)
+        }
+    }
+    if (-not $downloaded) { throw "Download failed." }
 
     $hash = (Get-FileHash -Algorithm SHA256 $pkgPath).Hash.ToLowerInvariant()
     if ($hash -ne $ExpectedSha256.ToLowerInvariant()) {
